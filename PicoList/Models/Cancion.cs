@@ -1,0 +1,19 @@
+using System.Text.Json.Serialization;
+
+namespace PicoList.Models;
+
+public class Cancion
+{
+    public int Id { get; set; }
+    public string Titulo { get; set; } = "";
+    public int DuracionSegundos { get; set; }
+    public int Reproducciones { get; set; }
+
+    // Clave foránea: cada canción pertenece a un artista.
+    public int ArtistaId { get; set; }
+    public Artista? Artista { get; set; }
+
+    // Relación N:M -> una canción puede estar en muchas playlists.
+    [JsonIgnore]
+    public List<Playlist> Playlists { get; set; } = new();
+}

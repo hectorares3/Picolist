@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PicoList</title>
+    <link rel="icon" href="favicon.png">
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <!-- Menú lateral -->
+    <aside>
+        <h1><img src="logo.png" alt="">picolist</h1>
+
+        <select id="usuario" aria-label="Usuario"></select>
+
+        <nav>
+            <button id="ver-todas">Todas las canciones</button>
+            <button id="ver-top">Las más escuchadas</button>
+        </nav>
+
+        <h2>Tus playlists</h2>
+        <div id="playlists"></div>
+
+        <form id="nueva-playlist">
+            <input id="nombre-playlist" placeholder="Nueva playlist" aria-label="Nombre de la nueva playlist" maxlength="100" required>
+            <button>Crear</button>
+        </form>
+    </aside>
+
+    <!-- Contenido principal: app.js rellena el título y la lista -->
+    <main>
+        <header>
+            <h2 id="titulo"></h2>
+            <input id="buscador" type="search" placeholder="Buscar por título" aria-label="Buscar por título">
+            <button id="borrar-playlist" hidden>Borrar playlist</button>
+        </header>
+
+        <ol id="canciones"></ol>
+    </main>
+
+    <!-- Barra inferior: última canción reproducida y avisos -->
+    <footer>
+        <p id="sonando">Elige una canción para reproducirla</p>
+        <p id="aviso" role="status"></p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
