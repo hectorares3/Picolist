@@ -39,6 +39,8 @@ También puedes abrir `PicoList.sln` en Visual Studio 2022 o 2026 y pulsar **F5*
 
 La base de datos se crea sola la primera vez, con 103 canciones de ejemplo. Para volver a los datos iniciales, para la aplicación, borra `picolist.db` y arranca de nuevo.
 
+> **Si falla con `no such column` después de descargar cambios**, tu base de datos es de una versión anterior. Borra `picolist.db` y arranca de nuevo.
+
 > **Si falla con `Unable to load DLL 'e_sqlite3'`**, la ruta de la carpeta es demasiado larga para Windows. Mueve el proyecto a una más corta.
 
 ## Tecnologías
