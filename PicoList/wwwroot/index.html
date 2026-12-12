@@ -15,6 +15,7 @@
         <select id="usuario" aria-label="Usuario"></select>
 
         <nav>
+            <button id="ver-inicio">Inicio</button>
             <button id="ver-todas">Todas las canciones</button>
             <button id="ver-top">Las más escuchadas</button>
         </nav>
@@ -28,20 +29,32 @@
         </form>
     </aside>
 
-    <!-- Contenido principal: app.js rellena el título y la lista -->
+    <!-- Contenido principal: app.js rellena la cabecera y el contenido -->
     <main>
         <header>
-            <h2 id="titulo"></h2>
+            <div id="portada-grande" hidden></div>
+            <div class="titulos">
+                <h2 id="titulo"></h2>
+                <p id="subtitulo"></p>
+            </div>
             <input id="buscador" type="search" placeholder="Buscar por título" aria-label="Buscar por título">
             <button id="borrar-playlist" hidden>Borrar playlist</button>
         </header>
 
-        <ol id="canciones"></ol>
+        <div id="contenido"></div>
     </main>
 
     <!-- Barra inferior: última canción reproducida y avisos -->
     <footer>
-        <p id="sonando">Elige una canción para reproducirla</p>
+        <div id="sonando">Elige una canción para reproducirla</div>
+        <div id="controles" hidden>
+            <button id="anterior" aria-label="Canción anterior">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
+            </button>
+            <button id="siguiente" aria-label="Canción siguiente">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
+            </button>
+        </div>
         <p id="aviso" role="status"></p>
     </footer>
 

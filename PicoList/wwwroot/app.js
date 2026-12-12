@@ -1,17 +1,21 @@
 // ---------- Elementos de la página ----------
 const selectorUsuario = document.getElementById("usuario");
 const listaPlaylists = document.getElementById("playlists");
-const listaCanciones = document.getElementById("canciones");
+const portadaGrande = document.getElementById("portada-grande");
 const titulo = document.getElementById("titulo");
+const subtitulo = document.getElementById("subtitulo");
 const buscador = document.getElementById("buscador");
 const botonBorrar = document.getElementById("borrar-playlist");
+const contenido = document.getElementById("contenido");
 const sonando = document.getElementById("sonando");
 const aviso = document.getElementById("aviso");
 
 // ---------- Estado: lo que la página necesita recordar ----------
-let playlists = [];              // playlists del usuario elegido
-let playlistAbierta = null;      // id de la playlist que se está viendo (o null)
-let vistaActual = mostrarTodas;  // función que vuelve a dibujar la vista actual
+let playlists = [];               // playlists del usuario elegido
+let playlistAbierta = null;       // id de la playlist que se está viendo (o null)
+let vistaActual = mostrarInicio;  // función que vuelve a dibujar la vista actual
+let cancionActual = null;         // última canción reproducida
+let cola = [];                    // lista de la que salió, para anterior y siguiente
 
 // ---------- Comunicación con la API ----------
 // Todas las peticiones pasan por aquí.
@@ -46,6 +50,22 @@ async function ejecutar(accion) {
 }
 
 // ---------- Vistas ----------
+async function mostrarInicio() {
+    const top = await pedir("/canciones/top");
+    const nombre = selectorUsuario.selectedOptions[0].text;
+
+    dibujarCabecera("Hola, " + nombre, "¿Qué escuchamos hoy?");
+
+    const tarjetasTop = top.map(c =>
+        crearTarjeta(c.titulo, c.artista.nombre, c.portadaUrl, () => reproducir(c, top)));
+    const tarjetasPlaylists = playlists.map(p =>
+        crearTarjeta(p.nombre, contarCanciones(p.canciones), portadaDe(p), () => abrir(mostrarPlaylist, p.id)));
+
+    contenido.replaceChildren(
+        crearSeccion("Las más escuchadas", tarjetasTop, "Todavía no hay canciones."),
+        crearSeccion("Tus playlists", tarjetasPlaylists, "Crea tu primera playlist desde el menú."));
+}
+
 async function mostrarTodas() {
     const texto = buscador.value;
     const canciones = await pedir("/canciones?titulo=" + encodeURIComponent(texto));
@@ -53,16 +73,26 @@ async function mostrarTodas() {
     // Si se ha seguido escribiendo mientras llegaba la respuesta, ya no sirve.
     if (texto !== buscador.value) return;
 
-    dibujarVista("Todas las canciones", canciones);
+    dibujarCabecera("Todas las canciones", contarCanciones(canciones));
+    dibujarLista(canciones);
 }
 
 async function mostrarTop() {
-    dibujarVista("Las más escuchadas", await pedir("/canciones/top"));
+    const canciones = await pedir("/canciones/top");
+    dibujarCabecera("Las más escuchadas", "El top 5 de PicoList");
+    dibujarLista(canciones);
 }
 
 async function mostrarPlaylist() {
     const playlist = await pedir("/playlists/" + playlistAbierta);
-    dibujarVista(playlist.nombre, playlist.canciones);
+
+    // reduce va sumando la duración de cada canción.
+    const segundos = playlist.canciones.reduce((suma, c) => suma + c.duracionSegundos, 0);
+    const minutos = Math.round(segundos / 60);
+
+    dibujarCabecera(playlist.nombre, `${contarCanciones(playlist.canciones)}, ${minutos} min`);
+    portadaGrande.replaceChildren(crearPortada(portadaDe(playlist), playlist.nombre));
+    dibujarLista(playlist.canciones);
 }
 
 // Cambia de vista y la dibuja.
@@ -71,6 +101,7 @@ async function abrir(vista, playlistId = null) {
     playlistAbierta = playlistId;
     await vista();
     dibujarPlaylists();
+    document.querySelector("main").scrollTop = 0;
 }
 
 // ---------- Dibujar en la página ----------
@@ -82,37 +113,77 @@ function crear(etiqueta, texto = "", clase = "") {
     return elemento;
 }
 
-function dibujarVista(nombre, canciones) {
-    titulo.textContent = nombre;
-    buscador.hidden = vistaActual !== mostrarTodas;
-    botonBorrar.hidden = playlistAbierta === null;
+// La imagen de la portada. Si no hay o no carga, un cuadro con la inicial.
+function crearPortada(url, texto) {
+    const inicial = crear("span", texto[0].toUpperCase(), "portada");
+    if (!url) return inicial;
 
-    listaCanciones.replaceChildren(...canciones.map(crearFila));
-    if (canciones.length === 0) {
-        listaCanciones.append(crear("p", "No hay canciones aquí.", "vacio"));
-    }
+    const imagen = crear("img", "", "portada");
+    imagen.src = url;
+    imagen.alt = "";
+    imagen.onerror = () => imagen.replaceWith(inicial);
+    return imagen;
 }
 
-function crearFila(cancion) {
-    const fila = crear("li");
+// La portada de una playlist es la de su primera canción.
+function portadaDe(playlist) {
+    return playlist.canciones[0]?.portadaUrl;
+}
+
+function dibujarCabecera(textoTitulo, textoSubtitulo) {
+    titulo.textContent = textoTitulo;
+    subtitulo.textContent = textoSubtitulo;
+    buscador.hidden = vistaActual !== mostrarTodas;
+    botonBorrar.hidden = playlistAbierta === null;
+    portadaGrande.hidden = playlistAbierta === null;
+}
+
+function crearSeccion(nombre, tarjetas, textoVacio) {
+    const seccion = crear("section");
+    const rejilla = crear("div", "", "rejilla");
+    rejilla.append(...tarjetas);
+    seccion.append(crear("h3", nombre), tarjetas.length > 0 ? rejilla : crear("p", textoVacio, "vacio"));
+    return seccion;
+}
+
+function crearTarjeta(nombre, detalle, url, accion) {
+    const tarjeta = crear("button", "", "tarjeta");
+    tarjeta.append(crearPortada(url, nombre), crear("strong", nombre), crear("span", detalle));
+    tarjeta.onclick = () => ejecutar(accion);
+    return tarjeta;
+}
+
+function dibujarLista(canciones) {
+    const lista = crear("ol");
+    lista.append(...canciones.map(c => crearFila(c, canciones)));
+    contenido.replaceChildren(canciones.length > 0 ? lista : crear("p", "No hay canciones aquí.", "vacio"));
+}
+
+function crearFila(cancion, lista) {
+    const fila = crear("li", "", cancion.id === cancionActual?.id ? "actual" : "");
 
     const play = crear("button", "▶", "play");
     play.setAttribute("aria-label", "Reproducir " + cancion.titulo);
-    play.onclick = () => ejecutar(() => reproducir(cancion.id));
-
-    const datos = crear("div", "", "datos");
-    datos.append(crear("strong", cancion.titulo), crear("span", cancion.artista.nombre));
+    play.onclick = () => ejecutar(() => reproducir(cancion, lista));
 
     const veces = cancion.reproducciones === 1 ? " escucha" : " escuchas";
 
     fila.append(
         play,
-        datos,
+        crearPortada(cancion.portadaUrl, cancion.titulo),
+        crearDatos(cancion),
         crear("span", cancion.reproducciones + veces, "escuchas"),
         crear("span", formatearDuracion(cancion.duracionSegundos), "duracion"),
         playlistAbierta === null ? crearSelectorPlaylist(cancion) : crearBotonQuitar(cancion)
     );
     return fila;
+}
+
+// Título y artista, uno encima del otro.
+function crearDatos(cancion) {
+    const datos = crear("div", "", "datos");
+    datos.append(crear("strong", cancion.titulo), crear("span", cancion.artista.nombre));
+    return datos;
 }
 
 // Desplegable "Añadir a..." con las playlists del usuario.
@@ -152,6 +223,7 @@ function dibujarPlaylists() {
     });
     listaPlaylists.replaceChildren(...botones);
 
+    document.getElementById("ver-inicio").className = vistaActual === mostrarInicio ? "activo" : "";
     document.getElementById("ver-todas").className = vistaActual === mostrarTodas ? "activo" : "";
     document.getElementById("ver-top").className = vistaActual === mostrarTop ? "activo" : "";
 }
@@ -163,11 +235,25 @@ function formatearDuracion(segundos) {
     return minutos + ":" + resto;
 }
 
+function contarCanciones(canciones) {
+    return canciones.length + (canciones.length === 1 ? " canción" : " canciones");
+}
+
 // ---------- Acciones ----------
-async function reproducir(id) {
-    const cancion = await pedir(`/canciones/${id}/reproducir`, "POST");
-    sonando.textContent = `Sonando: ${cancion.titulo}, de ${cancion.artista.nombre}`;
+async function reproducir(cancion, lista) {
+    cancionActual = await pedir(`/canciones/${cancion.id}/reproducir`, "POST");
+    cola = lista;
+
+    sonando.replaceChildren(crearPortada(cancionActual.portadaUrl, cancionActual.titulo), crearDatos(cancionActual));
+    document.getElementById("controles").hidden = false;
     await vistaActual();
+}
+
+// paso vale 1 (siguiente) o -1 (anterior). Al llegar al final, vuelve a empezar.
+async function saltar(paso) {
+    const posicion = cola.findIndex(c => c.id === cancionActual.id);
+    const nueva = (posicion + paso + cola.length) % cola.length;
+    await reproducir(cola[nueva], cola);
 }
 
 async function cargarPlaylists() {
@@ -176,16 +262,19 @@ async function cargarPlaylists() {
 }
 
 // ---------- Eventos ----------
+document.getElementById("ver-inicio").onclick = () => ejecutar(() => abrir(mostrarInicio));
 document.getElementById("ver-todas").onclick = () => ejecutar(() => {
     buscador.value = ""; // quita la búsqueda anterior
     return abrir(mostrarTodas);
 });
 document.getElementById("ver-top").onclick = () => ejecutar(() => abrir(mostrarTop));
+document.getElementById("anterior").onclick = () => ejecutar(() => saltar(-1));
+document.getElementById("siguiente").onclick = () => ejecutar(() => saltar(1));
 buscador.oninput = () => ejecutar(mostrarTodas);
 
 selectorUsuario.onchange = () => ejecutar(async () => {
     await cargarPlaylists();
-    await abrir(mostrarTodas);
+    await abrir(mostrarInicio);
 });
 
 document.getElementById("nueva-playlist").onsubmit = evento => {
@@ -206,7 +295,7 @@ botonBorrar.onclick = () => ejecutar(async () => {
     if (!confirm("¿Borrar esta playlist?")) return;
     await pedir("/playlists/" + playlistAbierta, "DELETE");
     await cargarPlaylists();
-    await abrir(mostrarTodas);
+    await abrir(mostrarInicio);
 });
 
 // ---------- Inicio ----------
@@ -216,5 +305,5 @@ ejecutar(async () => {
 
     usuarios.forEach(u => selectorUsuario.append(new Option(u.nombre, u.id)));
     await cargarPlaylists();
-    await abrir(mostrarTodas);
+    await abrir(mostrarInicio);
 });

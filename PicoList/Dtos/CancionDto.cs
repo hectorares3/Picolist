@@ -12,4 +12,8 @@ public class CancionDto
     public int DuracionSegundos { get; set; }
 
     public int ArtistaId { get; set; }
+
+    // Opcional: el ? indica que puede no enviarse.
+    [Url]
+    public string? PortadaUrl { get; set; }
 }

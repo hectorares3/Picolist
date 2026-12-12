@@ -32,6 +32,7 @@ public static class DatosIniciales
             {
                 Titulo = datos.Titulo,
                 DuracionSegundos = datos.DuracionSegundos,
+                PortadaUrl = datos.PortadaUrl,
                 Artista = artista
             });
         }
@@ -47,5 +48,6 @@ public static class DatosIniciales
         public string Artista { get; set; } = "";
         public string Genero { get; set; } = "";
         public int DuracionSegundos { get; set; }
+        public string? PortadaUrl { get; set; }
     }
 }

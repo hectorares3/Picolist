@@ -68,6 +68,7 @@ public class CancionesController : ControllerBase
         {
             Titulo = dto.Titulo,
             DuracionSegundos = dto.DuracionSegundos,
+            PortadaUrl = dto.PortadaUrl,
             Artista = artista
         };
 
@@ -90,6 +91,7 @@ public class CancionesController : ControllerBase
         cancion.Titulo = dto.Titulo;
         cancion.DuracionSegundos = dto.DuracionSegundos;
         cancion.ArtistaId = dto.ArtistaId;
+        cancion.PortadaUrl = dto.PortadaUrl;
         await _context.SaveChangesAsync();
 
         return NoContent();

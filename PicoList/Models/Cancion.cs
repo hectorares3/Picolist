@@ -9,6 +9,9 @@ public class Cancion
     public int DuracionSegundos { get; set; }
     public int Reproducciones { get; set; }
 
+    // Dirección de la imagen. Guardamos el enlace, no la imagen. Puede estar vacía (null).
+    public string? PortadaUrl { get; set; }
+
     // Clave foránea: cada canción pertenece a un artista.
     public int ArtistaId { get; set; }
     public Artista? Artista { get; set; }
