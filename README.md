@@ -37,7 +37,7 @@ También puedes abrir `PicoList.sln` en Visual Studio 2022 o 2026 y pulsar **F5*
 | <http://localhost:5000> | La web |
 | <http://localhost:5000/swagger> | Swagger, para probar la API |
 
-La base de datos se crea sola la primera vez, con 103 canciones de ejemplo. Para volver a los datos iniciales, para la aplicación, borra `picolist.db` y arranca de nuevo.
+La base de datos se crea sola la primera vez, con 104 canciones de ejemplo. Para volver a los datos iniciales, para la aplicación, borra `picolist.db` y arranca de nuevo.
 
 > **Si falla con `no such column` después de descargar cambios**, tu base de datos es de una versión anterior. Borra `picolist.db` y arranca de nuevo.
 
@@ -186,7 +186,7 @@ Content-Type: application/json
 
 ## Datos de ejemplo
 
-Incluye 100 canciones de la lista de más escuchadas de Apple Music en España del 12 de diciembre de 2026. Se guardan título, artista, género, duración y el enlace a la portada. Las imágenes se cargan desde los servidores de Apple, así que hace falta internet para verlas; sin conexión aparece la inicial de la canción.
+Incluye 100 canciones de la lista de más escuchadas de Apple Music en España del 12 de diciembre de 2026, además de tres clásicas y una de Brotoncio. Se guardan título, artista, género, duración y el enlace a la portada. Las imágenes se cargan desde los servidores de Apple y SoundCloud, así que hace falta internet para verlas; sin conexión aparece la inicial de la canción.
 
 ## Equipo
 
