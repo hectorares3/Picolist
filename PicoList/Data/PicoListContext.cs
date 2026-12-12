@@ -26,7 +26,9 @@ public class PicoListContext : DbContext
             new Cancion { Id = 3, Titulo = "Malamente", DuracionSegundos = 150, ArtistaId = 2 });
 
         modelBuilder.Entity<Usuario>().HasData(
-            new Usuario { Id = 1, Nombre = "Ana", Email = "ana@example.com" });
+            new Usuario { Id = 1, Nombre = "Ana", Email = "ana@example.com" },
+            new Usuario { Id = 2, Nombre = "hectorares", Email = "hectorares@example.com" },
+            new Usuario { Id = 3, Nombre = "raultascon", Email = "raultascon@example.com" });
 
         modelBuilder.Entity<Playlist>().HasData(
             new Playlist { Id = 1, Nombre = "Mis favoritas", UsuarioId = 1 });
