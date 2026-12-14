@@ -12,6 +12,9 @@ public class Cancion
     // Dirección de la imagen. Guardamos el enlace, no la imagen. Puede estar vacía (null).
     public string? PortadaUrl { get; set; }
 
+    // Dirección del audio. Igual que la portada: guardamos el enlace, no el sonido.
+    public string? AudioUrl { get; set; }
+
     // Clave foránea: cada canción pertenece a un artista.
     public int ArtistaId { get; set; }
     public Artista? Artista { get; set; }

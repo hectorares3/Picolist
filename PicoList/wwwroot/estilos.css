@@ -162,6 +162,9 @@ footer {
 #sonando .portada { flex-shrink: 0; }
 #controles { display: flex; gap: 8px; }
 #controles button { display: grid; padding: 8px; }
+/* Muestra un icono u otro según si está en pausa */
+#controles.en-pausa #icono-pausa, #controles:not(.en-pausa) #icono-seguir { display: none; }
+#pausa { color: var(--cian); }
 #aviso { grid-column: 3; margin: 0; text-align: right; color: var(--cian); }
 
 /* Pantallas pequeñas: el menú pasa arriba y se compacta */

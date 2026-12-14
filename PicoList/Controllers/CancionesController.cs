@@ -69,6 +69,7 @@ public class CancionesController : ControllerBase
             Titulo = dto.Titulo,
             DuracionSegundos = dto.DuracionSegundos,
             PortadaUrl = dto.PortadaUrl,
+            AudioUrl = dto.AudioUrl,
             Artista = artista
         };
 
@@ -92,6 +93,7 @@ public class CancionesController : ControllerBase
         cancion.DuracionSegundos = dto.DuracionSegundos;
         cancion.ArtistaId = dto.ArtistaId;
         cancion.PortadaUrl = dto.PortadaUrl;
+        cancion.AudioUrl = dto.AudioUrl;
         await _context.SaveChangesAsync();
 
         return NoContent();

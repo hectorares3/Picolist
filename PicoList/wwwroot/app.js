@@ -8,6 +8,9 @@ const buscador = document.getElementById("buscador");
 const botonBorrar = document.getElementById("borrar-playlist");
 const contenido = document.getElementById("contenido");
 const sonando = document.getElementById("sonando");
+const controles = document.getElementById("controles");
+const botonPausa = document.getElementById("pausa");
+const audio = document.getElementById("audio");
 const aviso = document.getElementById("aviso");
 
 // ---------- Estado: lo que la página necesita recordar ----------
@@ -245,8 +248,23 @@ async function reproducir(cancion, lista) {
     cola = lista;
 
     sonando.replaceChildren(crearPortada(cancionActual.portadaUrl, cancionActual.titulo), crearDatos(cancionActual));
-    document.getElementById("controles").hidden = false;
+    controles.hidden = false;
+
+    sonar(cancionActual.audioUrl);
     await vistaActual();
+}
+
+// Hace sonar un enlace de audio. Si la canción no tiene, solo para la anterior.
+function sonar(url) {
+    audio.pause();
+    botonPausa.hidden = !url;
+    if (!url) {
+        aviso.textContent = "Esta canción no tiene audio";
+        return;
+    }
+
+    audio.src = url;
+    audio.play().catch(() => {}); // si el enlace falla, avisa audio.onerror
 }
 
 // paso vale 1 (siguiente) o -1 (anterior). Al llegar al final, vuelve a empezar.
@@ -270,6 +288,15 @@ document.getElementById("ver-todas").onclick = () => ejecutar(() => {
 document.getElementById("ver-top").onclick = () => ejecutar(() => abrir(mostrarTop));
 document.getElementById("anterior").onclick = () => ejecutar(() => saltar(-1));
 document.getElementById("siguiente").onclick = () => ejecutar(() => saltar(1));
+
+botonPausa.onclick = () => audio.paused ? audio.play() : audio.pause();
+audio.onplay = audio.onpause = () => controles.classList.toggle("en-pausa", audio.paused);
+audio.onerror = () => aviso.textContent = "No se ha podido cargar el audio";
+audio.onended = () => ejecutar(async () => {
+    // Al terminar pasa a la siguiente, salvo que sea la última de la lista.
+    if (cancionActual.id !== cola[cola.length - 1].id) await saltar(1);
+});
+
 buscador.oninput = () => ejecutar(mostrarTodas);
 
 selectorUsuario.onchange = () => ejecutar(async () => {

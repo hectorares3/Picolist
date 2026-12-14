@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PicoList</title>
     <link rel="icon" href="favicon.png">
-    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="estilos.css?v=3">
 </head>
 <body>
     <!-- Menú lateral -->
@@ -51,13 +51,18 @@
             <button id="anterior" aria-label="Canción anterior">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
             </button>
+            <button id="pausa" aria-label="Pausar o continuar">
+                <svg id="icono-pausa" viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                <svg id="icono-seguir" viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+            </button>
             <button id="siguiente" aria-label="Canción siguiente">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
             </button>
         </div>
         <p id="aviso" role="status"></p>
+        <audio id="audio"></audio>
     </footer>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>

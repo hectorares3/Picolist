@@ -16,4 +16,7 @@ public class CancionDto
     // Opcional: el ? indica que puede no enviarse.
     [Url]
     public string? PortadaUrl { get; set; }
+
+    [Url]
+    public string? AudioUrl { get; set; }
 }

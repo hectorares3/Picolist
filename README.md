@@ -14,11 +14,11 @@ API REST en .NET 8 para gestionar música y playlists, con una web sencilla para
 
 - Ver las canciones y buscarlas por título.
 - Consultar las cinco más escuchadas.
-- Reproducir una canción, que suma una escucha a su contador, y pasar a la anterior o la siguiente.
+- Escuchar una muestra de 30 segundos de cada canción, pausarla y pasar a la anterior o la siguiente. Cada reproducción suma una escucha.
 - Crear y borrar playlists, y añadir o quitar canciones.
 - Gestionar artistas, canciones y usuarios desde la API.
 
-PicoList es un proyecto de clase: no reproduce audio y no tiene inicio de sesión.
+PicoList es un proyecto de clase: no reproduce canciones enteras y no tiene inicio de sesión.
 
 ## Cómo ejecutarlo
 
@@ -87,6 +87,7 @@ erDiagram
         int DuracionSegundos
         int Reproducciones
         string PortadaUrl
+        string AudioUrl
         int ArtistaId
     }
     USUARIO {
@@ -169,7 +170,8 @@ Content-Type: application/json
   "titulo": "Somebody to Love",
   "duracionSegundos": 296,
   "artistaId": 1,
-  "portadaUrl": null
+  "portadaUrl": null,
+  "audioUrl": null
 }
 ```
 
@@ -187,6 +189,8 @@ Content-Type: application/json
 ## Datos de ejemplo
 
 Incluye 100 canciones de la lista de más escuchadas de Apple Music en España del 12 de diciembre de 2026, además de tres clásicas y una de Brotoncio. Se guardan título, artista, género, duración y el enlace a la portada. Las imágenes se cargan desde los servidores de Apple y SoundCloud, así que hace falta internet para verlas; sin conexión aparece la inicial de la canción.
+
+El audio son las muestras de 30 segundos de la [iTunes Search API](https://performance-partners.apple.com/search-api). PicoList solo guarda el enlace: se reproducen desde los servidores de Apple. «De otro lao» no tiene audio.
 
 ## Equipo
 
