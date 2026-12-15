@@ -160,11 +160,21 @@ footer {
 
 #sonando { display: flex; align-items: center; gap: 12px; min-width: 0; }
 #sonando .portada { flex-shrink: 0; }
-#controles { display: flex; gap: 8px; }
+#controles { display: flex; align-items: center; gap: 8px; }
 #controles button { display: grid; padding: 8px; }
 /* Muestra un icono u otro según si está en pausa */
 #controles.en-pausa #icono-pausa, #controles:not(.en-pausa) #icono-seguir { display: none; }
 #pausa { color: var(--cian); }
+#control-volumen { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+#control-volumen.silenciado #icono-volumen, #control-volumen:not(.silenciado) #icono-silencio { display: none; }
+#volumen {
+    width: 96px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    accent-color: var(--cian);
+    cursor: pointer;
+}
 #aviso { grid-column: 3; margin: 0; text-align: right; color: var(--cian); }
 
 /* Pantallas pequeñas: el menú pasa arriba y se compacta */
@@ -186,6 +196,8 @@ footer {
     li > :last-child { grid-column: 3 / -1; justify-self: start; margin-left: -12px; }
     .escuchas { display: none; }
     footer { position: fixed; bottom: 0; left: 0; right: 0; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; }
+    #control-volumen { margin-left: 0; }
+    #volumen { width: 72px; }
     #aviso { grid-column: 1 / -1; text-align: left; }
     #aviso:empty { display: none; }
 }

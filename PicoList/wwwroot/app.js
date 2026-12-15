@@ -10,6 +10,9 @@ const contenido = document.getElementById("contenido");
 const sonando = document.getElementById("sonando");
 const controles = document.getElementById("controles");
 const botonPausa = document.getElementById("pausa");
+const controlVolumen = document.getElementById("control-volumen");
+const botonSilenciar = document.getElementById("silenciar");
+const volumen = document.getElementById("volumen");
 const audio = document.getElementById("audio");
 const aviso = document.getElementById("aviso");
 
@@ -19,6 +22,7 @@ let playlistAbierta = null;       // id de la playlist que se está viendo (o nu
 let vistaActual = mostrarInicio;  // función que vuelve a dibujar la vista actual
 let cancionActual = null;         // última canción reproducida
 let cola = [];                    // lista de la que salió, para anterior y siguiente
+let volumenAnterior = 1;          // volumen guardado antes de silenciar
 
 // ---------- Comunicación con la API ----------
 // Todas las peticiones pasan por aquí.
@@ -291,6 +295,27 @@ document.getElementById("siguiente").onclick = () => ejecutar(() => saltar(1));
 
 botonPausa.onclick = () => audio.paused ? audio.play() : audio.pause();
 audio.onplay = audio.onpause = () => controles.classList.toggle("en-pausa", audio.paused);
+volumen.oninput = () => {
+    const valor = Number(volumen.value);
+    audio.volume = valor;
+    audio.muted = valor === 0;
+    if (valor > 0) volumenAnterior = valor;
+};
+botonSilenciar.onclick = () => {
+    if (audio.muted || audio.volume === 0) {
+        audio.muted = false;
+        audio.volume = volumenAnterior > 0 ? volumenAnterior : 1;
+    } else {
+        volumenAnterior = audio.volume;
+        audio.muted = true;
+    }
+};
+audio.onvolumechange = () => {
+    const silenciado = audio.muted || audio.volume === 0;
+    controlVolumen.classList.toggle("silenciado", silenciado);
+    volumen.value = silenciado ? 0 : audio.volume;
+    botonSilenciar.setAttribute("aria-label", silenciado ? "Activar sonido" : "Silenciar");
+};
 audio.onerror = () => aviso.textContent = "No se ha podido cargar el audio";
 audio.onended = () => ejecutar(async () => {
     // Al terminar pasa a la siguiente, salvo que sea la última de la lista.
